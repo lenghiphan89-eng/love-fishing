@@ -1,6 +1,15 @@
-# IMPLEMENTATION STATUS — 2026-11-26
+# IMPLEMENTATION STATUS — LOVE FISHING V1.1 — 2026-11-26
 
 ## Hoàn thành
+
+- Git checkpoint V1.0: commit `6f1e018`.
+- Renderer V1.1 16:9, world 5 lớp, parallax-style depth, water bands, light shafts, forest, plants, bubbles và background fish.
+- Mascot Momo nguyên bản với idle/blink/wait/excited/pulling/success/missed/sleepy; portrait presentation riêng giữ mascot đầy đủ trên mobile.
+- 18 silhouette procedural riêng; cá có đường bơi cong, phản ứng khi hook đến gần, sparkle/bubble theo loại.
+- Rod nối đúng tay Momo, cong theo tension; rope curve, pixel hook, bait, ripple/splash và haptic.
+- Title/ticket screen bằng artwork local; reward collectible card; Fishing Journal 18 mục; secret/wait/final night presentation.
+- Cozy Web Audio ambience và SFX tổng hợp, chỉ bắt đầu sau gesture; mute persistence giữ nguyên.
+- Screenshot baseline và V1.1 desktop/mobile trong `docs/screenshots`.
 
 - Foundation React/TypeScript/Vite, routes và responsive shell.
 - Canvas gameplay: kéo hook, tốc độ giới hạn, collision, bite timing, strike, miss, hỗ trợ sau nhiều lần hụt, keyboard controls.
@@ -19,7 +28,8 @@
 - `npm run build`: đạt; bundle JS gzip 85,71 kB.
 - `npm test`: đạt; reward simulation 10.000 phiên với nhiều budget/catch order.
 - `npm audit`: 0 vulnerabilities sau khi nâng Vitest 5.1.2.
-- Playwright: 12/12 scenario đi qua trên Chromium, iPhone 11 emulation, Android emulation và 320px. Runner Windows không tự đóng dev-server sau khi in case cuối; phải dừng tiến trình thủ công.
+- Playwright V1.1: 30/30 scenario đạt trên Chromium, iPhone 11, Android, 320×640, 375×667, 390×844, 414×896, tablet, desktop 1366×768 và 1920×1080.
+- Lỗi teardown Windows đã sửa bằng cách chạy Vite trực tiếp trong `webServer`; runner kết thúc sạch.
 
 ## Chưa hoàn thành / cần credentials hoặc hạ tầng
 
@@ -39,4 +49,3 @@
 
 - Chưa có Supabase/Vercel credentials và không được tự tạo dịch vụ trả phí.
 - QA thiết bị vật lý và live production cần người dùng thực hiện sau deploy.
-- Playwright teardown trên Windows cần điều tra thêm dù mọi browser assertion đã đi qua.
