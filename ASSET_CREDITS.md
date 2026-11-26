@@ -4,7 +4,7 @@ Không sử dụng sprite, ảnh, nhạc hoặc sound effect bên ngoài.
 
 - Môi trường gameplay, mascot và 18 vật phẩm được vẽ runtime bằng pixel-art renderer procedural nguyên bản trong `src/game/pixelArt.ts`.
 - Âm thanh tương tác được tổng hợp runtime bằng Web Audio API.
-- Font `Baloo 2` và `Chakra Petch` tải từ Google Fonts theo giấy phép Open Font License. Để production không gửi referrer/tài nguyên sang bên thứ ba, nên self-host các file font trước khi phát hành chính thức.
+- Font `Baloo 2` và `Chakra Petch` được bundle/self-host qua Fontsource, theo giấy phép SIL Open Font License. Production không tải font từ Google Fonts hay gửi request font tới bên thứ ba.
 
 ## V1.1 title artwork
 

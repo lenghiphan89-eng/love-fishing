@@ -21,7 +21,7 @@ values ('UUID_CUA_AUTH_USER', 'Chủ hồ');
 
 1. Tạo project Vercel mới từ repo này.
 2. Build command: `npm run build`; output: `dist`.
-3. Cấu hình `VITE_APP_MODE=production`, `VITE_DEMO_ENABLED=false`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_PUBLIC_APP_URL`.
+3. Với Beta công khai, cấu hình `VITE_APP_MODE=production`, `VITE_DEMO_ENABLED=true`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_PUBLIC_APP_URL`. Chế độ này chỉ mở trải nghiệm demo dùng dữ liệu thử nghiệm; `/admin` vẫn dùng xác thực production. Không đặt `VITE_APP_MODE=demo` trên Vercel vì chế độ đó có Admin demo.
 4. Deploy. `vercel.json` đã có SPA rewrites và header `no-referrer` cho gift route.
 5. Cập nhật `APP_ORIGIN` trong Supabase theo domain production rồi deploy lại functions.
 
