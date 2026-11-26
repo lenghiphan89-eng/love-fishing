@@ -1,0 +1,2 @@
+import { PondBackdrop } from './PondBackdrop'
+export function Home({demoEnabled,onDemo}:{demoEnabled:boolean;onDemo:()=>void}){return <main className="screen centered"><PondBackdrop/><section className="wood-sign home-sign"><p className="eyebrow">LOVE FISHING</p><h1>Hồ đang chờ một vị khách đặc biệt.</h1><p>Bạn cần một thư mời riêng để bắt đầu chuyến câu.</p>{demoEnabled&&<button className="primary" onClick={onDemo}>Ghé hồ demo</button>}</section></main>}

@@ -1,0 +1,2 @@
+-- Local-only seed. Create an Auth user first, then replace the UUID below.
+-- insert into public.admin_profiles(user_id,display_name) values ('00000000-0000-0000-0000-000000000000','Chủ hồ QA');

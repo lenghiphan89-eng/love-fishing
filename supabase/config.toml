@@ -1,0 +1,7 @@
+project_id = "love-fishing"
+
+[functions.gift-api]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = true
