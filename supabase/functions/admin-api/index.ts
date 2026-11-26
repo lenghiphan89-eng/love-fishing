@@ -23,9 +23,10 @@ Deno.serve(async req=>{
       const weights=[4,8,2,0,0,0,0,10,4,3,5,1,2,1,7,1,4,7],sum=weights.reduce((a,b)=>a+b,0);let allocated=0
       const target=body.minReward!+crypto.getRandomValues(new Uint32Array(1))[0]%(body.maxReward!-body.minReward!+1)
       const objects=kinds.map((kind,i)=>{let amount=weights[i]?Math.floor(target*weights[i]/sum/100)*100:0;if(i===17)amount=Math.max(0,target-allocated);allocated+=amount;return{session_id:session.id,wave:1,kind,category:['slipper','boot','soda'].includes(kind)?'oddity':kind==='duck'?'bonus':['chest','wallet','sunken-star','invoice'].includes(kind)?'treasure':'fish',x:60+(i*137)%880,y:.18+((i*83)%68)/100,reward_amount:amount,bonus_turn:kind==='duck'}})
-      await db.from('object_instances').insert(objects)
-      const response={giftId:gift.id,token};await db.from('idempotency_keys').insert({owner_id:user.id,key:body.idempotencyKey,operation:'create-gift',response})
-      await db.from('audit_events').insert({gift_id:gift.id,actor_id:user.id,event_type:'gift_created'})
+      const {error:objectsError}=await db.from('object_instances').insert(objects);if(objectsError)throw objectsError
+      const response={giftId:gift.id,token}
+      const {error:idempotencyError}=await db.from('idempotency_keys').insert({owner_id:user.id,key:body.idempotencyKey,operation:'create-gift',response});if(idempotencyError)throw idempotencyError
+      const {error:auditError}=await db.from('audit_events').insert({gift_id:gift.id,actor_id:user.id,event_type:'gift_created'});if(auditError)throw auditError
       return json(response,201)
     }
     if(body.action==='confirm-payout'){
