@@ -1,6 +1,7 @@
 import { defineConfig,devices } from '@playwright/test'
 export default defineConfig({
   testDir:'./tests/e2e',
+  timeout:120000,
   outputDir:'test-results/local-e2e',
   reporter:[['list'],['html',{outputFolder:'playwright-report/local',open:'never'}]],
   workers:process.env.CI?1:undefined,

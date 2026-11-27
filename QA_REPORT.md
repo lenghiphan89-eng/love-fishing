@@ -61,6 +61,12 @@ Regression coverage now targets each of these failure modes. No reward-engine, b
 
 Regression changes add a fresh non-admin Auth session for the 403 check, Admin create idempotency replay, database ledger/attempt/budget/audit reconciliation, and an actual immutable-ledger trigger assertion.
 
+### CI run 46000915876 — FAIL (test timeout configuration)
+
+- 54 browser tests passed and one stochastic Chromium miss test exceeded Playwright's 30-second default on the slower single-worker runner.
+- The Canvas helper's bounded wait is 90 seconds, so the runner timeout incorrectly terminated the test before its own failure condition.
+- The suite timeout is raised to 120 seconds; assertions, Canvas interaction and the 90-second bounded helper remain unchanged.
+
 The 36 local skips are deliberate project scoping: stochastic mouse gameplay runs once in Chromium and touch gameplay once in the Android project. They are not failed or unexecuted release gates; the remaining projects cover navigation, layout, overflow and action visibility.
 
 ## Verified deployment
