@@ -23,7 +23,7 @@ Regression coverage now targets each of these failure modes. No reward-engine, b
 | Area | Status | Evidence |
 |---|---|---|
 | Checkpoint and production incident recovery | PASS | Tag and fixes through `b77cd3d` |
-| Unit/component suite | PASS | 5 files, 10 tests |
+| Unit/component suite | PASS | 6 files, 11 tests |
 | Production build | PASS | Vite build; local bundle `index-bvUA39N3.js`; self-hosted font assets emitted |
 | Frontend secret scan | PASS | No service-role key, secret-key prefix or database URL pattern in `dist` |
 | Public API/security smoke | PASS | 4/4 against production Edge Functions |
@@ -31,7 +31,7 @@ Regression coverage now targets each of these failure modes. No reward-engine, b
 | Real Canvas mouse journey | PASS | Chromium catch/reveal/Journal/reload and miss |
 | Real Canvas touch journey | PASS | Pixel 5 emulation catch/reveal via `touchscreen.tap` |
 | Production frontend Canvas smoke | PASS | Chromium catch/reveal/Journal/reload + miss; Android-emulated touch catch/reveal |
-| Protected production E2E 3x | BLOCKED | Requires protected QA credentials |
+| Protected production E2E 3x | FAIL / PENDING RETEST | Run #1 exposed a test-script defect; fix is locally verified |
 | Physical iPhone/Android | BLOCKED | Requires physical devices |
 
 ## Security and evidence handling
@@ -47,7 +47,19 @@ Regression coverage now targets each of these failure modes. No reward-engine, b
 
 - Production Admin/full player journey has not yet been rerun under the reusable protected suite.
 - Emulator coverage does not replace the two physical-device checks.
-- GitHub environment protection and secret provisioning require repository-owner action.
+- The exposed non-admin QA password must be rotated before protected run #2.
+
+## Protected production run history
+
+### Run 45999361349 — FAIL (test-script defect)
+
+- Environment protection and all five secret names were verified before dispatch.
+- The non-admin UI correctly rejected access, but the test reused a JWT after the UI had signed out. The gateway therefore returned 401 before `admin-api` could produce the expected 403 `ADMIN_FORBIDDEN` response.
+- The serial group stopped before Gift creation. A read-only production query confirmed that no `QA-%-NO-REAL-PAYMENT` Gift was created by this run.
+- The failed Playwright DOM snapshot retained the non-admin password field. The GitHub artifact and downloaded local copy were deleted immediately. The UI now clears password state after every login attempt, and failed-run artifacts are filtered before upload.
+- Required follow-up: rotate only the non-admin QA password/secret before the next protected run. No production user Gift or payment data was affected.
+
+Regression changes add a fresh non-admin Auth session for the 403 check, Admin create idempotency replay, database ledger/attempt/budget/audit reconciliation, and an actual immutable-ledger trigger assertion.
 
 The 36 local skips are deliberate project scoping: stochastic mouse gameplay runs once in Chromium and touch gameplay once in the Android project. They are not failed or unexecuted release gates; the remaining projects cover navigation, layout, overflow and action visibility.
 

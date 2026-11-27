@@ -1,12 +1,10 @@
 import { expect,test,type APIRequestContext,type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { catchThroughCanvas,dragHookUntilBite } from '../helpers/canvas'
-import { revokeQaGift } from './db'
+import { assertQaDatabase,revokeQaGift } from './db'
 
 const site=process.env.PRODUCTION_BASE_URL??'https://love-fishing.vercel.app'
 const projectUrl=process.env.SUPABASE_PROJECT_URL??'https://mcwrfsnzqkumbjblaaus.supabase.co'
-const recipient=`QA-${new Date().toISOString().replace(/\D/g,'').slice(0,14)}-NO-REAL-PAYMENT`
-
 type PlayerState={
   status:string;screen:string;remainingTurns:number;bonusTurns:number;misses:number;catchTotal:number;finalReward:number;
   catches:Array<{objectId:string;reward:number}>;objects:Array<{id:string;caught:boolean}>;finalMessage:string;
@@ -26,26 +24,36 @@ test.describe.serial('protected production journey',()=>{
 
   test('non-admin Auth user cannot enter or invoke Admin',async({browser,request})=>{
     const context=await browser.newContext(),page=await context.newPage()
-    let accessToken='',apikey=''
+    let apikey=''
     page.on('response',async response=>{
       if(!response.url().includes('/auth/v1/token'))return
-      try{accessToken=(await response.json()).access_token??'';apikey=response.request().headers()['apikey']??''}catch{}
+      apikey=response.request().headers()['apikey']??''
     })
     await page.goto(`${site}/admin`)
     await page.getByLabel('Email').fill(process.env.QA_NON_ADMIN_EMAIL!)
     await page.getByLabel('Mật khẩu').fill(process.env.QA_NON_ADMIN_PASSWORD!)
     await page.getByRole('button',{name:'Đăng nhập'}).click()
     await expect(page.getByText('Tài khoản này không có quyền Admin.')).toBeVisible()
+    await expect(page.getByLabel('Mật khẩu')).toHaveValue('')
+    expect(apikey).not.toBe('')
+    const authResponse=await request.post(`${projectUrl}/auth/v1/token?grant_type=password`,{
+      headers:{apikey,'content-type':'application/json'},
+      data:{email:process.env.QA_NON_ADMIN_EMAIL!,password:process.env.QA_NON_ADMIN_PASSWORD!},
+    })
+    expect(authResponse.status()).toBe(200)
+    const {access_token:accessToken}=await authResponse.json() as {access_token:string}
     expect(accessToken).not.toBe('')
     const response=await request.post(`${projectUrl}/functions/v1/admin-api`,{
       headers:{Authorization:`Bearer ${accessToken}`,apikey,Origin:site},data:{action:'create',recipientName:'forbidden',minReward:0,maxReward:0,idempotencyKey:crypto.randomUUID()},
     })
     expect(response.status()).toBe(403)
     expect(await response.json()).toMatchObject({error:{code:'ADMIN_FORBIDDEN'}})
+    await request.post(`${projectUrl}/auth/v1/logout`,{headers:{Authorization:`Bearer ${accessToken}`,apikey}})
     await context.close()
   })
 
   test('Admin creates QA gift and guest completes the real Canvas journey',async({browser},testInfo)=>{
+    const recipient=`QA-${new Date().toISOString().replace(/\D/g,'').slice(0,14)}-R${testInfo.repeatEachIndex}-NO-REAL-PAYMENT`
     const adminContext=await browser.newContext(),admin=await adminContext.newPage()
     await admin.goto(`${site}/admin`)
     await admin.getByLabel('Email').fill(process.env.QA_ADMIN_EMAIL!)
@@ -59,10 +67,20 @@ test.describe.serial('protected production journey',()=>{
     await admin.getByLabel('Ngân sách tối đa').fill('500000')
     await admin.getByLabel('Lời nhắn cuối').fill('QA hoàn tất. Đây chỉ là dữ liệu thử nghiệm, không có thanh toán thật.')
     await admin.getByRole('button',{name:'Tạo hồ câu bí mật'}).click()
-    const created=await (await createResponse).json() as {giftId:string;token:string}
+    const createHttp=await createResponse
+    const created=await createHttp.json() as {giftId:string;token:string}
     giftId=created.giftId
     giftUrl=await admin.getByLabel('Gift link chỉ hiển thị lần này').inputValue()
     expect(giftUrl).toContain('/g/')
+    await admin.getByLabel('Gift link chỉ hiển thị lần này').evaluate((element:HTMLInputElement)=>{element.value='[REDACTED]'})
+    const createRequest=createHttp.request(),createHeaders=createRequest.headers()
+    const idempotentReplay=await adminContext.request.post(`${projectUrl}/functions/v1/admin-api`,{
+      headers:{authorization:createHeaders.authorization,apikey:createHeaders.apikey,'content-type':'application/json',origin:site},
+      data:createRequest.postDataJSON(),
+    })
+    expect(idempotentReplay.status()).toBe(200)
+    const replayGiftId=(await idempotentReplay.json() as {giftId:string}).giftId
+    expect(replayGiftId).toBe(giftId)
 
     const guestContext=await browser.newContext(),guest=await guestContext.newPage()
     let latest:PlayerState|null=null
@@ -151,6 +169,8 @@ test.describe.serial('protected production journey',()=>{
     const stable=await openAfterReplay.json() as PlayerState
     expect(stable.finalReward).toBe(payout.finalReward)
     expect(stable.catches.length).toBe(payout.catches.length)
+
+    assertQaDatabase(giftId)
 
     const rateResponses=[]
     for(let i=0;i<125;i++)rateResponses.push(await guestContext.request.post(finalizeUrl,{headers:lastCatchHeaders,data:{action:'open',token}}))

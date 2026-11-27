@@ -8,7 +8,7 @@ export default defineConfig({
   workers:1,
   fullyParallel:false,
   outputDir:'test-results/production',
-  reporter:[['list'],['html',{outputFolder:'playwright-report/production',open:'never'}]],
+  reporter:[['list'],['html',{outputFolder:'playwright-report/production',open:'never'}],['json',{outputFile:'test-results/production/results.json'}]],
   use:{
     baseURL:process.env.PRODUCTION_BASE_URL??'https://love-fishing.vercel.app',
     trace:'off',video:'off',screenshot:'off',

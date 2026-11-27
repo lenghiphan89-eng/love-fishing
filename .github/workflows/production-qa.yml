@@ -37,13 +37,23 @@ jobs:
           SUPABASE_PROJECT_REF: mcwrfsnzqkumbjblaaus
           SUPABASE_PROJECT_URL: https://mcwrfsnzqkumbjblaaus.supabase.co
           PRODUCTION_BASE_URL: https://love-fishing.vercel.app
-      - name: Upload protected QA report
-        if: always()
+      - name: Sanitize failed-run evidence
+        if: failure()
+        run: node scripts/sanitize-qa-artifacts.mjs
+      - name: Upload successful protected QA report
+        if: success()
         uses: actions/upload-artifact@v5
         with:
           name: protected-production-qa-${{ github.run_id }}
           path: |
             playwright-report/production/
             test-results/production/
+          retention-days: 7
+      - name: Upload sanitized failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: sanitized-production-qa-failure-${{ github.run_id }}
+          path: qa-artifacts/sanitized-failure/
           retention-days: 7
 
