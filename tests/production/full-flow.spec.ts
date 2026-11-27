@@ -1,6 +1,6 @@
 import { expect,test,type APIRequestContext,type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
-import { catchThroughCanvas,dragHookUntilBite } from '../helpers/canvas'
+import { catchThroughCanvas,catchThroughTouch,dragHookUntilBite,tapHookUntilBite } from '../helpers/canvas'
 import { assertQaDatabase,revokeQaGift } from './db'
 
 const site=process.env.PRODUCTION_BASE_URL??'https://love-fishing.vercel.app'
@@ -53,7 +53,10 @@ test.describe.serial('protected production journey',()=>{
   })
 
   test('Admin creates QA gift and guest completes the real Canvas journey',async({browser},testInfo)=>{
-    const recipient=`QA-${new Date().toISOString().replace(/\D/g,'').slice(0,14)}-R${testInfo.repeatEachIndex}-NO-REAL-PAYMENT`
+    const mobile=testInfo.project.name==='production-mobile'
+    const catchOnCanvas=()=>mobile?catchThroughTouch(guest):catchThroughCanvas(guest)
+    const waitForBite=()=>mobile?tapHookUntilBite(guest):dragHookUntilBite(guest)
+    const recipient=`QA-${new Date().toISOString().replace(/\D/g,'').slice(0,14)}-${mobile?'M':'D'}-R${testInfo.repeatEachIndex}-NO-REAL-PAYMENT`
     const adminContext=await browser.newContext(),admin=await adminContext.newPage()
     await admin.goto(`${site}/admin`)
     await admin.getByLabel('Email').fill(process.env.QA_ADMIN_EMAIL!)
@@ -104,6 +107,14 @@ test.describe.serial('protected production journey',()=>{
     const start=waitAction(guest,'start');await guest.locator('.invite-card .primary').click();await start
     await guest.locator('.paper-card .primary').click()
 
+    await waitForBite()
+    const reloadDuringBite=waitAction(guest,'open');await guest.reload();const afterBiteReload=await (await reloadDuringBite).json() as PlayerState
+    expect(afterBiteReload.remainingTurns).toBe(7)
+
+    const secondTab=await guestContext.newPage(),secondOpen=waitAction(secondTab,'open')
+    await secondTab.goto(giftUrl);const secondState=await (await secondOpen).json() as PlayerState
+    expect(secondState.remainingTurns).toBe(afterBiteReload.remainingTurns);await secondTab.close()
+
     const finalizeUrl=`${projectUrl}/functions/v1/gift-api`
     const token=giftUrl.split('/g/')[1]
     const earlyFinalize=await guestContext.request.post(finalizeUrl,{headers:playerHeaders,data:{action:'finalize',token}})
@@ -117,7 +128,7 @@ test.describe.serial('protected production journey',()=>{
     expect([401,403]).toContain(playerEditsGift.status())
     const playerEditsLedger=await guestContext.request.patch(`${projectUrl}/rest/v1/reward_ledger?id=eq.0`,{headers:{...playerHeaders,Prefer:'return=representation'},data:{amount:999999999}})
     expect([401,403]).toContain(playerEditsLedger.status())
-    const firstCatch=waitAction(guest,'catch');await catchThroughCanvas(guest);const first=await (await firstCatch).json() as PlayerState
+    const firstCatch=waitAction(guest,'catch');await catchOnCanvas();const first=await (await firstCatch).json() as PlayerState
     expect(first.screen).toBe('reveal');expect(first.catches).toHaveLength(1)
     await expect(guest.locator('.reveal-card')).toBeVisible()
     await testInfo.attach('02-first-reveal',{body:await guest.screenshot(),contentType:'image/png'})
@@ -128,13 +139,19 @@ test.describe.serial('protected production journey',()=>{
     const resumedResponse=waitAction(guest,'open');await guest.reload();const resumed=await (await resumedResponse).json() as PlayerState
     expect({remaining:resumed.remainingTurns,catches:resumed.catches.length,total:resumed.catchTotal}).toEqual(beforeReload)
 
-    await dragHookUntilBite(guest);const miss=waitAction(guest,'miss');const missed=await (await miss).json() as PlayerState
+    await guestContext.setOffline(true)
+    await expect(guest.reload({waitUntil:'domcontentloaded',timeout:10000})).rejects.toThrow()
+    await guestContext.setOffline(false)
+    const onlineAgain=waitAction(guest,'open');await guest.reload();const recovered=await (await onlineAgain).json() as PlayerState
+    expect({remaining:recovered.remainingTurns,catches:recovered.catches.length,total:recovered.catchTotal}).toEqual(beforeReload)
+
+    await waitForBite();const miss=waitAction(guest,'miss');const missed=await (await miss).json() as PlayerState
     expect(missed.misses).toBeGreaterThan(0);expect(missed.remainingTurns).toBe(resumed.remainingTurns)
 
     latest=resumed
     let guard=0
     while(latest.remainingTurns>0&&guard++<12){
-      const responsePromise=waitAction(guest,'catch');await catchThroughCanvas(guest);const state=await (await responsePromise).json() as PlayerState
+      const responsePromise=waitAction(guest,'catch');await catchOnCanvas();const state=await (await responsePromise).json() as PlayerState
       expect(state.screen).toBe('reveal');await expect(guest.locator('.reveal-card')).toBeVisible()
       const finalizing=state.remainingTurns===0?waitAction(guest,'finalize'):null
       await guest.locator('.reveal-card .primary').click()

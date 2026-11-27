@@ -31,6 +31,8 @@
 - Non-admin Auth user cannot enter Admin or invoke `admin-api`.
 - Admin logs in and creates a uniquely labelled QA gift with no real-payment wording.
 - A clean guest browser opens the gift and operates the real Canvas without API mocking.
+- The protected journey runs three times on desktop and three times on Pixel 5 mobile emulation using real touch input.
+- Reload during a bite, a second tab, temporary offline mode and online resume preserve server-authoritative progress.
 - Early finalize is rejected; catch, reveal, turns, totals, Journal, reload and miss are verified.
 - All main and bonus turns complete; final total stays inside the gift budget.
 - Summary, payout request, Admin confirmation and final letter are verified.

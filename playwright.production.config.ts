@@ -13,5 +13,8 @@ export default defineConfig({
     baseURL:process.env.PRODUCTION_BASE_URL??'https://love-fishing.vercel.app',
     trace:'off',video:'off',screenshot:'off',
   },
-  projects:[{name:'production-chromium',use:{...devices['Desktop Chrome'],viewport:{width:1280,height:720}}}],
+  projects:[
+    {name:'production-desktop',use:{...devices['Desktop Chrome'],viewport:{width:1280,height:720}}},
+    {name:'production-mobile',use:{...devices['Pixel 5']}},
+  ],
 })

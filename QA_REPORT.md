@@ -67,6 +67,12 @@ Regression changes add a fresh non-admin Auth session for the 403 check, Admin c
 - The Canvas helper's bounded wait is 90 seconds, so the runner timeout incorrectly terminated the test before its own failure condition.
 - The suite timeout is raised to 120 seconds; assertions, Canvas interaction and the 90-second bounded helper remain unchanged.
 
+### CI run 46006815325 — PASS
+
+- HEAD `c781fce` passed unit, production build, public API security and the complete local browser matrix.
+- No active recent Auth sessions remained for the dedicated QA users after credential rotation.
+- Protected production coverage is extended to three desktop journeys and three Pixel 5 touch journeys, including reload during bite, two-tab resume and temporary offline recovery.
+
 The 36 local skips are deliberate project scoping: stochastic mouse gameplay runs once in Chromium and touch gameplay once in the Android project. They are not failed or unexecuted release gates; the remaining projects cover navigation, layout, overflow and action visibility.
 
 ## Verified deployment

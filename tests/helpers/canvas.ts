@@ -30,7 +30,7 @@ export async function catchThroughCanvas(page:Page){
   await page.locator('.strike-button').click()
 }
 
-export async function catchThroughTouch(page:Page,timeoutMs=90000){
+export async function tapHookUntilBite(page:Page,timeoutMs=90000){
   const canvas=page.locator('.pond-wrap canvas').first(),button=page.locator('.strike-button')
   const box=await canvas.boundingBox()
   if(!box)throw new Error('CANVAS_NOT_VISIBLE')
@@ -41,8 +41,6 @@ export async function catchThroughTouch(page:Page,timeoutMs=90000){
         await page.touchscreen.tap(box.x+box.width*column/20,box.y+box.height*row)
         for(let poll=0;poll<8;poll++){
           if(await button.isEnabled()){
-            await page.waitForTimeout(180)
-            await button.tap()
             return
           }
           await page.waitForTimeout(100)
@@ -51,4 +49,10 @@ export async function catchThroughTouch(page:Page,timeoutMs=90000){
     }
   }
   throw new Error('BITE_NOT_REACHED_THROUGH_TOUCH')
+}
+
+export async function catchThroughTouch(page:Page,timeoutMs=90000){
+  await tapHookUntilBite(page,timeoutMs)
+  await page.waitForTimeout(180)
+  await page.locator('.strike-button').tap()
 }
