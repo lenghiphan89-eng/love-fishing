@@ -1,0 +1,52 @@
+# LOVE FISHING V1.1 QA report
+
+Date: 2026-11-27 (Asia/Saigon)  
+Production: https://love-fishing.vercel.app  
+Baseline checkpoint: `qa-stabilization-start-20261127` (`b77cd3d`)
+
+## Release decision
+
+**NO-GO (verification in progress).** A release GO is prohibited until the protected production browser journey passes three consecutive runs and physical-device checks are completed.
+
+## Root causes already confirmed
+
+1. Backend SQL operations initially lacked the required `service_role` grants.
+2. Canvas cleared the caught object ID before the delayed callback delivered it.
+3. The player API did not return `screen=reveal` after a successful catch.
+4. Reloading an exhausted, not-yet-finalized session could resume at an unusable playing screen.
+5. `pointermove` was registered with an anonymous callback but cleanup removed a different callback, allowing Canvas listeners to accumulate across effect reruns.
+
+Regression coverage now targets each of these failure modes. No reward-engine, budget, art-direction or gameplay-rule change is part of this QA work.
+
+## Results
+
+| Area | Status | Evidence |
+|---|---|---|
+| Checkpoint and production incident recovery | PASS | Tag and fixes through `b77cd3d` |
+| Unit/component suite | PASS | 5 files, 10 tests |
+| Production build | PASS | Vite build; local bundle `index-bvUA39N3.js`; self-hosted font assets emitted |
+| Frontend secret scan | PASS | No service-role key, secret-key prefix or database URL pattern in `dist` |
+| Public API/security smoke | PASS | 4/4 against production Edge Functions |
+| Local browser matrix | PASS | 55 passed; 36 intentional project exclusions; 91 collected |
+| Real Canvas mouse journey | PASS | Chromium catch/reveal/Journal/reload and miss |
+| Real Canvas touch journey | PASS | Pixel 5 emulation catch/reveal via `touchscreen.tap` |
+| Protected production E2E 3x | BLOCKED | Requires protected QA credentials |
+| Physical iPhone/Android | BLOCKED | Requires physical devices |
+
+## Security and evidence handling
+
+- Production traces and videos are disabled because requests contain a bearer gift token.
+- Manual screenshots contain page pixels only; browser chrome and gift URLs are excluded.
+- Sanitized network attachments contain action, status and gameplay counters only.
+- `.env*`, `.auth`, test results, Playwright reports and QA artifacts are ignored by Git.
+- Production writes require explicit `QA_ALLOW_PRODUCTION_WRITE=true` and protected secrets.
+- Every created QA gift is uniquely labelled and revoked with an audit event during cleanup.
+
+## Remaining risks
+
+- Production Admin/full player journey has not yet been rerun under the reusable protected suite.
+- Emulator coverage does not replace the two physical-device checks.
+- GitHub environment protection and secret provisioning require repository-owner action.
+
+The 36 local skips are deliberate project scoping: stochastic mouse gameplay runs once in Chromium and touch gameplay once in the Android project. They are not failed or unexecuted release gates; the remaining projects cover navigation, layout, overflow and action visibility.
+

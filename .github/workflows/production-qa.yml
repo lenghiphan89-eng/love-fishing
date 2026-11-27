@@ -1,0 +1,49 @@
+name: Protected production QA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-e2e:
+    environment: beta-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: love-fishing-production-qa
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: supabase/setup-cli@v3
+        with:
+          version: ^3
+      - name: Run the critical journey three consecutive times
+        run: npm run test:production:release
+        env:
+          QA_ALLOW_PRODUCTION_WRITE: "true"
+          QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
+          QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
+          QA_NON_ADMIN_EMAIL: ${{ secrets.QA_NON_ADMIN_EMAIL }}
+          QA_NON_ADMIN_PASSWORD: ${{ secrets.QA_NON_ADMIN_PASSWORD }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: mcwrfsnzqkumbjblaaus
+          SUPABASE_PROJECT_URL: https://mcwrfsnzqkumbjblaaus.supabase.co
+          PRODUCTION_BASE_URL: https://love-fishing.vercel.app
+      - name: Upload protected QA report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: protected-production-qa-${{ github.run_id }}
+          path: |
+            playwright-report/production/
+            test-results/production/
+          retention-days: 7
+

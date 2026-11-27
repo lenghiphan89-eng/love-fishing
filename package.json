@@ -8,8 +8,14 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:api": "playwright test --config=playwright.api.config.ts",
+    "test:security": "vitest run tests/unit/playerState.test.ts tests/unit/functionErrors.test.ts && playwright test --config=playwright.api.config.ts",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:production": "playwright test --config=playwright.production.config.ts",
+    "test:production:release": "playwright test --config=playwright.production.config.ts --repeat-each=3",
+    "test:all": "npm run test:unit && npm run build && npm run test:api && npm run test:e2e",
     "test:reward": "vitest run src/domain/reward.test.ts",
     "check": "tsc -b --pretty false && vitest run"
   },
@@ -24,6 +30,7 @@
   "devDependencies": {
     "@playwright/test": "^1.51.0",
     "@testing-library/react": "^16.2.0",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",

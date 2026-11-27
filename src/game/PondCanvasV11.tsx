@@ -24,8 +24,9 @@ export function PondCanvasV11({objects,progress,misses,assisted,onCatch,onMiss}:
   useEffect(()=>{
     const canvas=canvasRef.current!,c=canvas.getContext('2d')!;let frame=0,last=performance.now(),idle=0,hidden=document.hidden
     const pointer=(e:PointerEvent)=>{const r=canvas.getBoundingClientRect();hook.current.targetX=clamp((e.clientX-r.left)/r.width*W,300,W-38);hook.current.targetY=clamp((e.clientY-r.top)/r.height*H,WATER+36,H-44);idle=0;if(mood==='sleepy')setMood('waiting')}
+    const move=(e:PointerEvent)=>{if(e.buttons)pointer(e)}
     const visibility=()=>{hidden=document.hidden;last=performance.now()};document.addEventListener('visibilitychange',visibility)
-    canvas.addEventListener('pointerdown',pointer);canvas.addEventListener('pointermove',e=>{if(e.buttons)pointer(e)})
+    canvas.addEventListener('pointerdown',pointer);canvas.addEventListener('pointermove',move)
     const key=(e:KeyboardEvent)=>{const h=hook.current;if(e.code==='Space'){e.preventDefault();strike()}const d=35;if(['ArrowLeft','a'].includes(e.key))h.targetX-=d;if(['ArrowRight','d'].includes(e.key))h.targetX+=d;if(['ArrowUp','w'].includes(e.key))h.targetY-=d;if(['ArrowDown','s'].includes(e.key))h.targetY+=d}
     window.addEventListener('keydown',key)
     const loop=(now:number)=>{const dt=Math.min(.034,(now-last)/1000);last=now;if(hidden){frame=requestAnimationFrame(loop);return}idle+=dt;const h=hook.current
@@ -54,7 +55,7 @@ export function PondCanvasV11({objects,progress,misses,assisted,onCatch,onMiss}:
       if(splash){const age=now-splash.at;if(age<850){const r=8+age*.08;c.strokeStyle=`rgba(255,243,220,${1-age/850})`;c.lineWidth=4;c.beginPath();c.ellipse(splash.x,splash.y,r,r*.32,0,0,Math.PI*2);c.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;c.fillStyle='#FFF3DC';c.fillRect(splash.x+Math.cos(a)*r,splash.y+Math.sin(a)*r*.7,4,7)}}}
       frame=requestAnimationFrame(loop)
     };frame=requestAnimationFrame(loop)
-    return()=>{cancelAnimationFrame(frame);canvas.removeEventListener('pointerdown',pointer);canvas.removeEventListener('pointermove',pointer);window.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visibility)}
+    return()=>{cancelAnimationFrame(frame);canvas.removeEventListener('pointerdown',pointer);canvas.removeEventListener('pointermove',move);window.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visibility)}
   },[assisted,misses,progress,mood,splash])
 
   return <div className="pond-wrap v11-pond"><canvas ref={canvasRef} width={W} height={H} aria-label="Hồ câu cá. Kéo để di chuyển lưỡi câu."/><canvas className="mobile-momo" ref={mobileMomoRef} width="140" height="160" aria-hidden="true"/>
