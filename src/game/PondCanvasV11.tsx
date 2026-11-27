@@ -2,6 +2,7 @@ import { useEffect,useRef,useState } from 'react'
 import type { PondObject } from '../domain/types'
 import { itemByKind } from '../domain/items'
 import { pondAudio } from '../services/audio'
+import { scheduleCaughtObject } from './catchDelivery'
 import { drawLakeWorld,drawMomo,drawPier,drawTarget,type MomoMood } from './pixelArt'
 
 type HookMode='aiming'|'biting'|'reeling'
@@ -18,7 +19,7 @@ export function PondCanvasV11({objects,progress,misses,assisted,onCatch,onMiss}:
 
   const miss=()=>{const h=hook.current;h.mode='aiming';h.bitingId='';setBiting(false);setMood('missed');setActionLabel('Ôi, suýt nữa!');pondAudio.miss();callbacks.current.onMiss();setTimeout(()=>{setMood('waiting');setActionLabel('Đang chờ cá...')},850)}
   const strike=()=>{const h=hook.current;if(h.mode!=='biting')return;const elapsed=performance.now()-h.biteStarted,windowMs=assisted||misses>=3?1450:920
-    if(elapsed>120&&elapsed<windowMs){h.mode='reeling';h.reelStarted=performance.now();setBiting(false);setMood('pulling');setActionLabel('Đang kéo lên!');pondAudio.catch();navigator.vibrate?.([25,25,45]);setSplash({x:h.x,y:WATER+5,at:performance.now()});setTimeout(()=>callbacks.current.onCatch(h.bitingId),520)}else miss()}
+    if(elapsed>120&&elapsed<windowMs){const caughtId=h.bitingId;h.mode='reeling';h.reelStarted=performance.now();setBiting(false);setMood('pulling');setActionLabel('Đang kéo lên!');pondAudio.catch();navigator.vibrate?.([25,25,45]);setSplash({x:h.x,y:WATER+5,at:performance.now()});scheduleCaughtObject(caughtId,id=>callbacks.current.onCatch(id))}else miss()}
 
   useEffect(()=>{
     const canvas=canvasRef.current!,c=canvas.getContext('2d')!;let frame=0,last=performance.now(),idle=0,hidden=document.hidden

@@ -16,14 +16,17 @@ Deno.serve(async req=>{
     if(giftError)throw giftError
     if(!gift)return error('GIFT_NOT_FOUND',404,requestId)
     if(gift.revoked_at)return error('GIFT_REVOKED',410,requestId)
-    if(body.action==='open'&&!gift.opened_at)await db.from('gifts').update({opened_at:new Date().toISOString()}).eq('id',gift.id).is('opened_at',null)
+    const {data:withinLimit,error:rateError}=await db.rpc('consume_gift_rate_limit',{p_token_hash:hash,p_limit:120})
+    if(rateError)throw rateError
+    if(!withinLimit)return error('RATE_LIMITED',429,requestId)
+    if(body.action==='open'&&!gift.opened_at){const {error:openError}=await db.from('gifts').update({opened_at:new Date().toISOString()}).eq('id',gift.id).is('opened_at',null);if(openError)throw openError}
     const {data:session,error:sessionError}=await db.from('game_sessions').select('*').eq('gift_id',gift.id).maybeSingle()
     if(sessionError)throw sessionError
     if(!session)return error('SESSION_NOT_FOUND',409,requestId)
     if(body.action==='start'){
-      await db.from('gifts').update({status:'playing',opened_at:gift.opened_at??new Date().toISOString()}).eq('id',gift.id).eq('status','unopened')
+      const {error:startError}=await db.from('gifts').update({status:'playing',opened_at:gift.opened_at??new Date().toISOString()}).eq('id',gift.id).eq('status','unopened');if(startError)throw startError
     }
-    if(body.action==='miss')await db.from('game_sessions').update({misses:session.misses+1,session_version:session.session_version+1,last_action_at:new Date().toISOString()}).eq('id',session.id).eq('session_version',session.session_version)
+    if(body.action==='miss'){const {error:missError}=await db.from('game_sessions').update({misses:session.misses+1,session_version:session.session_version+1,last_action_at:new Date().toISOString()}).eq('id',session.id).eq('session_version',session.session_version);if(missError)throw missError}
     if(body.action==='catch'){
       if(!body.objectId||!body.nonce||!Number.isInteger(body.clientElapsedMs))return error('VALIDATION_ERROR',400,requestId)
       const {error:catchError}=await db.rpc('catch_object_atomic',{p_session:session.id,p_object:body.objectId,p_nonce:body.nonce,p_elapsed:body.clientElapsedMs})
@@ -34,16 +37,18 @@ Deno.serve(async req=>{
       if(finalError)return error('CANNOT_FINALIZE',409,requestId)
     }
     if(body.action==='request-payout'){
-      if(!session.final_reward)return error('GAME_NOT_COMPLETED',409,requestId)
-      await db.from('game_sessions').update({status:'payout_requested'}).eq('id',session.id).eq('status','completed')
-      await db.from('gifts').update({status:'payout_requested',payout_requested_at:new Date().toISOString()}).eq('id',gift.id).eq('status','completed')
+      if(session.final_reward===null)return error('GAME_NOT_COMPLETED',409,requestId)
+      const {error:sessionPayoutError}=await db.from('game_sessions').update({status:'payout_requested'}).eq('id',session.id).eq('status','completed');if(sessionPayoutError)throw sessionPayoutError
+      const {error:giftPayoutError}=await db.from('gifts').update({status:'payout_requested',payout_requested_at:new Date().toISOString()}).eq('id',gift.id).eq('status','completed');if(giftPayoutError)throw giftPayoutError
     }
-    const [{data:fresh},{data:freshGift},{data:objects},{data:catches}]=await Promise.all([
+    const [freshResult,freshGiftResult,objectsResult,catchesResult]=await Promise.all([
       db.from('game_sessions').select('id,status,session_version,remaining_turns,bonus_turns,caught_count,misses,catch_total,sponsor_bonus,final_reward,completed_at').eq('id',session.id).single(),
       db.from('gifts').select('id,recipient_name,status,final_message,payout_requested_at,paid_at').eq('id',gift.id).single(),
       db.from('object_instances').select('id,kind,category,x,y,bonus_turn,caught_at,reward_amount').eq('session_id',session.id),
       db.from('reward_ledger').select('object_id,amount,created_at').eq('session_id',session.id).eq('entry_type','catch'),
     ])
+    for(const result of [freshResult,freshGiftResult,objectsResult,catchesResult])if(result.error)throw result.error
+    const fresh=freshResult.data,freshGift=freshGiftResult.data,objects=objectsResult.data,catches=catchesResult.data
     const revealed=new Map((catches??[]).map(c=>[c.object_id,c]))
     const records=(objects??[]).filter(o=>o.caught_at).map(o=>({objectId:o.id,kind:o.kind,name:o.kind,category:o.category,reward:revealed.get(o.id)?.amount??0,caughtAt:o.caught_at}))
     const screen=freshGift.status==='paid'?'final':freshGift.status==='payout_requested'?'waiting':freshGift.status==='completed'?'summary':freshGift.status==='unopened'?'invite':'playing'

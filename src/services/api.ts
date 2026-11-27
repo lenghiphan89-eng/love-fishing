@@ -28,6 +28,7 @@ async function invoke<T>(name:string, body:unknown):Promise<T> {
       REQUEST_REPLAY:'Yêu cầu trùng lặp đã bị chặn.',
       INVALID_CATCH:'Lượt câu không hợp lệ.',
       CANNOT_FINALIZE:'Chưa thể hoàn tất phiên chơi.',
+      RATE_LIMITED:'Có quá nhiều yêu cầu. Vui lòng chờ một phút rồi thử lại.',
     }
     const suffix=requestId?` Mã yêu cầu: ${requestId}.`:''
     throw new Error(`${messages[code]??'Yêu cầu không thành công.'}${suffix}`)
