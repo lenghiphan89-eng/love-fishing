@@ -4,8 +4,8 @@ export default defineConfig({
   outputDir:'test-results/local-e2e',
   reporter:[['list'],['html',{outputFolder:'playwright-report/local',open:'never'}]],
   workers:process.env.CI?1:undefined,
-  use:{baseURL:'http://127.0.0.1:4173',trace:'retain-on-failure',screenshot:'only-on-failure'},
-  webServer:{command:'npm run build && node node_modules/vite/bin/vite.js preview --host 127.0.0.1',url:'http://127.0.0.1:4173',reuseExistingServer:true},
+  use:{baseURL:process.env.E2E_BASE_URL??'http://127.0.0.1:4173',trace:'retain-on-failure',screenshot:'only-on-failure'},
+  webServer:process.env.E2E_BASE_URL?undefined:{command:'npm run build && node node_modules/vite/bin/vite.js preview --host 127.0.0.1',url:'http://127.0.0.1:4173',reuseExistingServer:true},
   projects:[
     {name:'chromium',use:{...devices['Desktop Chrome']}},
     {name:'firefox',use:{...devices['Desktop Firefox']}},

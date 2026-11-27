@@ -30,6 +30,7 @@ Regression coverage now targets each of these failure modes. No reward-engine, b
 | Local browser matrix | PASS | 55 passed; 36 intentional project exclusions; 91 collected |
 | Real Canvas mouse journey | PASS | Chromium catch/reveal/Journal/reload and miss |
 | Real Canvas touch journey | PASS | Pixel 5 emulation catch/reveal via `touchscreen.tap` |
+| Production frontend Canvas smoke | PASS | Chromium catch/reveal/Journal/reload + miss; Android-emulated touch catch/reveal |
 | Protected production E2E 3x | BLOCKED | Requires protected QA credentials |
 | Physical iPhone/Android | BLOCKED | Requires physical devices |
 
@@ -49,4 +50,11 @@ Regression coverage now targets each of these failure modes. No reward-engine, b
 - GitHub environment protection and secret provisioning require repository-owner action.
 
 The 36 local skips are deliberate project scoping: stochastic mouse gameplay runs once in Chromium and touch gameplay once in the Android project. They are not failed or unexecuted release gates; the remaining projects cover navigation, layout, overflow and action visibility.
+
+## Verified deployment
+
+- Commit pushed: `4b197f7`.
+- Vercel deployment: `dpl_27xofB7hqwrYHFZmN6miFotysk1e`, Ready, production aliases active, created 2026-11-27 13:27 GMT+7.
+- `gift-api` redeployed from the same source set and passed the 4/4 public API/security smoke afterward.
+- The production `/demo` browser smoke uses the real deployed Canvas bundle and no API mocking. It does not substitute for the still-blocked protected Gift/Admin journey.
 
