@@ -22,36 +22,6 @@ test.describe.serial('protected production journey',()=>{
 
   test.afterAll(()=>{if(giftId)revokeQaGift(giftId,'production_suite_cleanup')})
 
-  test('non-admin Auth user cannot enter or invoke Admin',async({browser,request})=>{
-    const context=await browser.newContext(),page=await context.newPage()
-    let apikey=''
-    page.on('response',async response=>{
-      if(!response.url().includes('/auth/v1/token'))return
-      apikey=response.request().headers()['apikey']??''
-    })
-    await page.goto(`${site}/admin`)
-    await page.getByLabel('Email').fill(process.env.QA_NON_ADMIN_EMAIL!)
-    await page.getByLabel('Mật khẩu').fill(process.env.QA_NON_ADMIN_PASSWORD!)
-    await page.getByRole('button',{name:'Đăng nhập'}).click()
-    await expect(page.getByText('Tài khoản này không có quyền Admin.')).toBeVisible()
-    await expect(page.getByLabel('Mật khẩu')).toHaveValue('')
-    expect(apikey).not.toBe('')
-    const authResponse=await request.post(`${projectUrl}/auth/v1/token?grant_type=password`,{
-      headers:{apikey,'content-type':'application/json'},
-      data:{email:process.env.QA_NON_ADMIN_EMAIL!,password:process.env.QA_NON_ADMIN_PASSWORD!},
-    })
-    expect(authResponse.status()).toBe(200)
-    const {access_token:accessToken}=await authResponse.json() as {access_token:string}
-    expect(accessToken).not.toBe('')
-    const response=await request.post(`${projectUrl}/functions/v1/admin-api`,{
-      headers:{Authorization:`Bearer ${accessToken}`,apikey,Origin:site},data:{action:'create',recipientName:'forbidden',minReward:0,maxReward:0,idempotencyKey:crypto.randomUUID()},
-    })
-    expect(response.status()).toBe(403)
-    expect(await response.json()).toMatchObject({error:{code:'ADMIN_FORBIDDEN'}})
-    await request.post(`${projectUrl}/auth/v1/logout`,{headers:{Authorization:`Bearer ${accessToken}`,apikey}})
-    await context.close()
-  })
-
   test('Admin creates QA gift and guest completes the real Canvas journey',async({browser},testInfo)=>{
     const mobile=testInfo.project.name==='production-mobile'
     const catchOnCanvas=()=>mobile?catchThroughTouch(guest):catchThroughCanvas(guest)

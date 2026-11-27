@@ -73,6 +73,13 @@ Regression changes add a fresh non-admin Auth session for the 403 check, Admin c
 - No active recent Auth sessions remained for the dedicated QA users after credential rotation.
 - Protected production coverage is extended to three desktop journeys and three Pixel 5 touch journeys, including reload during bite, two-tab resume and temporary offline recovery.
 
+### Protected run 46008195445 — FAIL (Admin QA credential mismatch)
+
+- All six non-admin authorization checks passed across desktop/mobile repetitions.
+- All six Admin UI logins failed before Gift creation. Database checks confirmed exactly one active `LOVE FISHING QA` profile: confirmed, not banned, not deleted, no successful sign-in, and no active session.
+- No QA Gift was created, so no revocation was required. The uploaded artifact contained only sanitized text/JSON/PNG types and matched zero credential, bearer, Supabase-key or raw gift-token patterns.
+- A one-time credential preflight now runs before any repeated production journey, preventing a credential/configuration defect from being repeated across projects.
+
 The 36 local skips are deliberate project scoping: stochastic mouse gameplay runs once in Chromium and touch gameplay once in the Android project. They are not failed or unexecuted release gates; the remaining projects cover navigation, layout, overflow and action visibility.
 
 ## Verified deployment

@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:production": "playwright test --config=playwright.production.config.ts",
-    "test:production:release": "playwright test --config=playwright.production.config.ts --repeat-each=3",
+    "test:production:preflight": "playwright test --config=playwright.production.config.ts --project=production-desktop --grep @preflight",
+    "test:production:release": "playwright test --config=playwright.production.config.ts --grep-invert @preflight --repeat-each=3",
     "test:all": "npm run test:unit && npm run build && npm run test:api && npm run test:e2e",
     "test:reward": "vitest run src/domain/reward.test.ts",
     "check": "tsc -b --pretty false && vitest run"
