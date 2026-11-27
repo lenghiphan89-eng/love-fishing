@@ -23,6 +23,10 @@ Deno.serve(async req=>{
     const {data:session,error:sessionError}=await db.from('game_sessions').select('*').eq('gift_id',gift.id).maybeSingle()
     if(sessionError)throw sessionError
     if(!session)return error('SESSION_NOT_FOUND',409,requestId)
+    if((body.action==='open'||body.action==='state')&&session.remaining_turns===0&&session.final_reward===null){
+      const {error:recoveryError}=await db.rpc('finalize_session_atomic',{p_session:session.id})
+      if(recoveryError)throw recoveryError
+    }
     if(body.action==='start'){
       const {error:startError}=await db.from('gifts').update({status:'playing',opened_at:gift.opened_at??new Date().toISOString()}).eq('id',gift.id).eq('status','unopened');if(startError)throw startError
     }
@@ -50,8 +54,8 @@ Deno.serve(async req=>{
     for(const result of [freshResult,freshGiftResult,objectsResult,catchesResult])if(result.error)throw result.error
     const fresh=freshResult.data,freshGift=freshGiftResult.data,objects=objectsResult.data,catches=catchesResult.data
     const revealed=new Map((catches??[]).map(c=>[c.object_id,c]))
-    const records=(objects??[]).filter(o=>o.caught_at).map(o=>({objectId:o.id,kind:o.kind,name:o.kind,category:o.category,reward:revealed.get(o.id)?.amount??0,caughtAt:o.caught_at}))
-    const screen=freshGift.status==='paid'?'final':freshGift.status==='payout_requested'?'waiting':freshGift.status==='completed'?'summary':freshGift.status==='unopened'?'invite':'playing'
+    const records=(objects??[]).filter(o=>o.caught_at).map(o=>({objectId:o.id,kind:o.kind,name:o.kind,category:o.category,reward:revealed.get(o.id)?.amount??0,caughtAt:o.caught_at})).sort((a,b)=>a.caughtAt.localeCompare(b.caughtAt))
+    const screen=body.action==='catch'?'reveal':freshGift.status==='paid'?'final':freshGift.status==='payout_requested'?'waiting':freshGift.status==='completed'?'summary':freshGift.status==='unopened'?'invite':'playing'
     return json({giftId:freshGift.id,recipientName:freshGift.recipient_name,status:freshGift.status,screen,remainingTurns:fresh.remaining_turns,bonusTurns:fresh.bonus_turns,misses:fresh.misses,catchTotal:fresh.catch_total,sponsorBonus:fresh.sponsor_bonus,finalReward:fresh.final_reward??0,catches:records,objects:(objects??[]).map(o=>({id:o.id,kind:o.kind,x:o.x,y:o.y,vx:20,phase:0,caught:!!o.caught_at,revealedReward:revealed.get(o.id)?.amount})),finalMessage:freshGift.status==='paid'?(freshGift.final_message??'Cứ dùng số tiền này để làm một điều khiến bạn vui.'):'',sessionVersion:fresh.session_version,payoutRequestedAt:freshGift.payout_requested_at,paidAt:freshGift.paid_at})
   }catch(cause){console.error(JSON.stringify({requestId,code:'INTERNAL_ERROR',message:cause instanceof Error?cause.message:'unknown'}));return error('INTERNAL_ERROR',500,requestId)}
 })
