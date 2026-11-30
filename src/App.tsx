@@ -6,6 +6,7 @@ import { PondBackdrop } from './components/PondBackdrop'
 import { Reveal } from './components/Reveal'
 import { Summary } from './components/Summary'
 import { FishingJournal } from './components/FishingJournal'
+import { FinalScreen } from './components/FinalScreen'
 import type { GameState } from './domain/types'
 import { PondCanvasV11 } from './game/PondCanvasV11'
 import { isDemo, playerApi } from './services/api'
@@ -41,7 +42,7 @@ function GiftGame({token}:{token?:string}){
   if(state.screen==='summary')return <Summary state={state} onPayout={requestPayout}/>
   if(state.screen==='secret')return <main className="screen centered secret-screen"><PondBackdrop night art/><ModalCard><div className="envelope">♥</div><p className="eyebrow">MỘT LƯỢT CÂU KHÔNG TÍNH LƯỢT</p><h1>Gửi người vừa làm thất thoát tài sản của chủ hồ.</h1><p>Tính ra hôm nay bạn câu cũng giỏi đó.</p><p>Nhưng có một thứ bạn chẳng cần thả cần cũng câu được.</p><strong className="love-line">Là mình.</strong><button className="primary" onClick={()=>localScreen('summary')}>Xem biên bản thu hoạch</button></ModalCard></main>
   if(state.screen==='waiting')return <main className="screen centered waiting-screen"><PondBackdrop night art/><ModalCard><div className="waiting-pair">♩</div><p className="eyebrow">TRẠNG THÁI CHÍNH THỨC</p><h1>Chủ hồ đang xử lý hậu quả tài chính...</h1><div className="waiting-total">{money(state.finalReward)}</div><p className="status-line">Đang chờ chủ hồ xác nhận thanh toán.</p><p>“Bạn cứ ngồi đây ngắm sao, chuyện tài chính để người khác lo.”</p>{isDemo&&<button className="ghost" onClick={()=>update(demoStore.markPaid())}>Demo: mô phỏng Admin đã xác nhận</button>}</ModalCard></main>
-  if(state.screen==='final')return <main className="screen centered final-screen"><PondBackdrop night art/><ModalCard><div className="fireflies">✦　·　✦　·　✦</div><p className="eyebrow">CHỦ HỒ ĐÃ XÁC NHẬN CHUYỂN KHOẢN</p><div className="waiting-total">{money(state.finalReward)}</div><div className="final-letter"><p>{state.finalMessage}</p><p>Thank you for fishing with me.</p></div><button className="text-button" onClick={()=>location.reload()}>Ngồi ngắm hồ thêm một chút</button></ModalCard></main>
+  if(state.screen==='final')return <FinalScreen state={state}/>
 
   return <main className="game-screen"><header className="hud"><div><small>LƯỢT CÒN LẠI</small><b>{state.remainingTurns}</b></div><div className="hud-total"><small>ĐÃ THU HOẠCH</small><b>{money(state.catchTotal)}</b></div><button aria-label={muted?'Bật âm thanh':'Tắt âm thanh'} className="sound" onClick={()=>setMuted(pondAudio.toggle())}>{muted?'♪̸':'♪'}</button></header>{actionError&&<div className="alert" role="alert">{actionError}</div>}
     <PondCanvasV11 objects={state.objects} progress={progress} misses={state.misses} assisted={assisted} onCatch={catchObject} onMiss={miss}/>
