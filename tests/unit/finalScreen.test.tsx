@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent,render,screen } from '@testing-library/react'
+import { render,screen } from '@testing-library/react'
 import { describe,expect,it } from 'vitest'
 import { FinalScreen } from '../../src/components/FinalScreen'
 import type { GameState } from '../../src/domain/types'
@@ -10,15 +10,9 @@ const finalState:GameState={
 }
 
 describe('FinalScreen',()=>{
-  it('lets the player view the lake and reopen the letter',()=>{
+  it('shows the final letter without an inactive secondary action',()=>{
     render(<FinalScreen state={finalState}/>)
     expect(screen.getByText('Lời nhắn cuối')).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button',{name:'Ngồi ngắm hồ thêm một chút'}))
-    expect(screen.queryByText('Lời nhắn cuối')).toBeNull()
-    expect(screen.getByRole('button',{name:'Đọc lại thư'})).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button',{name:'Đọc lại thư'}))
-    expect(screen.getByText('Lời nhắn cuối')).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })

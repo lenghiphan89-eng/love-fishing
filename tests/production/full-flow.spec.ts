@@ -144,10 +144,7 @@ test.describe.serial('protected production journey',()=>{
 
     await expect(guest.locator('.final-screen')).toBeVisible({timeout:20000})
     await expect(guest.locator('.final-letter')).toContainText('QA hoàn tất')
-    await guest.getByRole('button',{name:'Ngồi ngắm hồ thêm một chút'}).click()
-    await expect(guest.locator('.final-letter')).toHaveCount(0)
-    await guest.getByRole('button',{name:'Đọc lại thư'}).click()
-    await expect(guest.locator('.final-letter')).toContainText('QA hoàn tất')
+    await expect(guest.getByRole('button',{name:'Ngồi ngắm hồ thêm một chút'})).toHaveCount(0)
     await testInfo.attach('04-final-letter',{body:await guest.screenshot(),contentType:'image/png'})
 
     expect(lastCatchBody).not.toBeNull()
