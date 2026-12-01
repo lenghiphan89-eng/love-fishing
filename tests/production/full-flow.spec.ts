@@ -143,6 +143,7 @@ test.describe.serial('protected production journey',()=>{
     await row.getByRole('button',{name:'Xác nhận đã chuyển'}).click()
     const payoutDialog=admin.getByRole('dialog',{name:'Chủ hồ kiểm tra lần cuối nhé!'})
     await expect(payoutDialog).toContainText(recipient)
+    await expect(payoutDialog).toContainText(`${new Intl.NumberFormat('vi-VN').format(payout.finalReward)}\u0111`)
     await payoutDialog.getByRole('button',{name:'Xác nhận đã chuyển'}).click();await confirmResponse
 
     await expect(guest.locator('.final-screen')).toBeVisible({timeout:20000})
