@@ -1,0 +1,13 @@
+.confirm-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:18px;background:#233f4dbb;backdrop-filter:blur(4px)}
+.confirm-card{position:relative;width:min(94vw,500px);padding:34px;text-align:center;border:4px solid #354D4A;border-radius:14px;background:#FFF5E4;box-shadow:12px 14px 0 #233f4d66;animation:pop .25s ease}
+.confirm-card:before{content:"";position:absolute;inset:9px;border:2px dashed #92705266;border-radius:7px;pointer-events:none}
+.confirm-card>*{position:relative}
+.confirm-stamp{display:grid;width:58px;height:58px;margin:0 auto 14px;place-items:center;border:3px solid #354D4A;border-radius:50%;background:#B9DBB8;font:700 1.8rem 'Chakra Petch'}
+.confirm-card h2{margin-bottom:10px}.confirm-card p{margin:8px 0}
+.confirm-amount{display:block;margin:18px 0;color:#C26879;font:700 clamp(2rem,8vw,3rem) 'Chakra Petch'}
+.confirm-note{padding:10px;border-radius:7px;background:#F5D58A55;font-size:.88rem}
+.confirm-actions{display:flex;justify-content:center;gap:12px;margin-top:22px}
+.confirm-actions .primary{margin-top:0}
+.confirm-actions button:disabled{cursor:wait;opacity:.65}
+@media(max-width:520px){.confirm-card{padding:28px 20px}.confirm-actions{flex-direction:column-reverse}.confirm-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.confirm-card{animation:none}}

@@ -140,7 +140,10 @@ test.describe.serial('protected production journey',()=>{
     await admin.getByRole('button',{name:'Làm mới'}).click()
     const row=admin.locator('.gift-row').filter({hasText:recipient});await expect(row).toContainText('payout_requested')
     const confirmResponse=admin.waitForResponse(response=>response.url().includes('/functions/v1/admin-api')&&response.status()===200)
-    admin.once('dialog',dialog=>dialog.accept());await row.getByRole('button',{name:'Xác nhận đã chuyển'}).click();await confirmResponse
+    await row.getByRole('button',{name:'Xác nhận đã chuyển'}).click()
+    const payoutDialog=admin.getByRole('dialog',{name:'Chủ hồ kiểm tra lần cuối nhé!'})
+    await expect(payoutDialog).toContainText(recipient)
+    await payoutDialog.getByRole('button',{name:'Xác nhận đã chuyển'}).click();await confirmResponse
 
     await expect(guest.locator('.final-screen')).toBeVisible({timeout:20000})
     await expect(guest.locator('.final-letter')).toContainText('QA hoàn tất')
