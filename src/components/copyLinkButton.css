@@ -1,0 +1,5 @@
+.copy-link-button{transition:background-color .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease}
+.copy-link-button.copied{background:#B9DBB8;color:#29433f;box-shadow:0 0 0 4px #B9DBB855;animation:copy-confirm .42s ease}
+.copy-link-button:disabled{cursor:default;opacity:1}
+@keyframes copy-confirm{0%{transform:scale(.96)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.copy-link-button{transition:none}.copy-link-button.copied{animation:none}}
