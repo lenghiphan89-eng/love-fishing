@@ -11,7 +11,7 @@ const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n)+'đ'
 
 function ProductionAdmin(){
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[session,setSession]=useState(false),[error,setError]=useState(''),[rows,setRows]=useState<Array<Record<string,unknown>>>([])
-  const [recipient,setRecipient]=useState(''),[min,setMin]=useState('300000'),[max,setMax]=useState('500000'),[message,setMessage]=useState(''),[newLink,setNewLink]=useState('')
+  const [recipient,setRecipient]=useState(''),[min,setMin]=useState('300000'),[max,setMax]=useState('500000'),[message,setMessage]=useState('Cứ dùng nó để làm một điều khiến bạn vui.'),[newLink,setNewLink]=useState('')
   const [pendingPayout,setPendingPayout]=useState<{id:string;recipient:string;amount:number}|null>(null),[confirming,setConfirming]=useState(false)
   const refresh=useCallback(async(silent=false)=>{if(!supabase)return;const {data,error:e}=await supabase.from('gifts').select('id,recipient_name,min_reward,max_reward,status,created_at,opened_at,completed_at,payout_requested_at,paid_at,game_sessions(catch_total,final_reward)').order('created_at',{ascending:false});if(e){if(!silent)setError(e.message)}else setRows((data??[]) as Array<Record<string,unknown>>)},[])
   useEffect(()=>{void supabase?.auth.getSession().then(({data})=>{if(data.session){setSession(true);void refresh()}})},[refresh])
