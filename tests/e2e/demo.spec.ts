@@ -29,7 +29,10 @@ test('intentional miss keeps gameplay active',async({page},testInfo)=>{
   await page.getByRole('button',{name:'Đi câu thử xem'}).click()
   await page.getByRole('button',{name:'Biết rồi, để tui câu'}).click()
   await dragHookUntilBite(page)
-  await expect(page.locator('.strike-button')).toBeDisabled({timeout:3000})
+  await expect.poll(()=>page.evaluate(()=>{
+    const state=JSON.parse(localStorage.getItem('love-fishing-demo-v1')||'{}') as {misses?:number}
+    return state.misses??0
+  }),{timeout:3000}).toBeGreaterThan(0)
   await expect(page.locator('.game-screen')).toBeVisible()
   await expect(page.getByText('Không thể mở thư mời')).toHaveCount(0)
 })
