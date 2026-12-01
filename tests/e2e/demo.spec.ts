@@ -47,13 +47,11 @@ test('supported viewport has no horizontal overflow or hidden primary action',as
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(1)
 })
-test('Admin shows an accessible player progress bar',async({page})=>{
+test('Admin does not show an unreliable player progress indicator',async({page})=>{
   await page.goto('/admin')
   await page.getByRole('button',{name:'Vào Admin demo'}).click()
-  const progress=page.getByRole('progressbar',{name:'Tiến độ: Chưa bắt đầu'})
-  await expect(progress).toBeVisible()
-  await expect(progress).toHaveAttribute('aria-valuenow','0')
-  await expect(page.getByText('0/7 lượt · còn 7 lượt · 0%')).toBeVisible()
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await expect(page.getByText('Tiến độ')).toHaveCount(0)
 })
 test('home does not show missing token error',async({page})=>{await page.goto('/');await expect(page.getByRole('heading',{name:/Hồ đang chờ/})).toBeVisible()})
 test('invalid gift has dedicated error',async({page})=>{await page.goto('/g/not-valid');await expect(page.getByText('Không tìm thấy thư mời')).toBeVisible()})
