@@ -21,6 +21,9 @@ test('Canvas catch shows Reward Reveal and survives reload',async({page},testInf
   await expect(page.locator('.strike-button')).toBeDisabled()
   await expect(page.locator('.bite-signal')).toHaveCount(0)
   await page.locator('.reveal-card .primary').click()
+  await expect(page.locator('.strike-button')).toBeDisabled()
+  await page.waitForTimeout(700)
+  await expect(page.locator('.strike-button')).toBeDisabled()
   const harvested=await page.locator('.hud-total b').textContent()
   await expect(page.locator('.journal-button')).toHaveCount(0)
   await expect(page.locator('.assist')).toHaveCount(0)
@@ -51,6 +54,10 @@ test('touch interaction catches and reveals a reward',async({page},testInfo)=>{
   await expect(page.locator('.reveal-card')).toBeVisible()
   await expect(page.locator('.strike-button')).toBeDisabled()
   await expect(page.locator('.bite-signal')).toHaveCount(0)
+  await page.locator('.reveal-card .primary').click()
+  await expect(page.locator('.strike-button')).toBeDisabled()
+  await page.waitForTimeout(700)
+  await expect(page.locator('.strike-button')).toBeDisabled()
 })
 
 test('supported viewport has no horizontal overflow or hidden primary action',async({page})=>{

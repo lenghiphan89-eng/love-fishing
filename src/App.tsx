@@ -43,8 +43,8 @@ function GiftGame({token}:{token?:string}){
   if(state.screen==='final')return <FinalScreen state={state}/>
 
   return <main className="game-screen"><header className="hud"><div><small>LƯỢT CÒN LẠI</small><b>{state.remainingTurns}</b></div><div className="hud-total"><small>ĐÃ THU HOẠCH</small><b>{money(state.catchTotal)}</b></div><button aria-label={muted?'Bật âm thanh':'Tắt âm thanh'} className="sound" onClick={()=>setMuted(pondAudio.toggle())}>{muted?'♪̸':'♪'}</button></header>{actionError&&<div className="alert" role="alert">{actionError}</div>}
-    <PondCanvasV11 objects={state.objects} progress={progress} misses={state.misses} active={state.screen==='playing'} onCatch={catchObject} onMiss={miss}/>
-    <div className="game-tip">Kéo lưỡi câu đến gần mục tiêu · {state.misses>=3?'Cửa sổ timing đã được nới rộng':''}</div>
+    <PondCanvasV11 objects={state.objects} progress={progress} active={state.screen==='playing'} onCatch={catchObject} onMiss={miss}/>
+    <div className="game-tip">Kéo lưỡi câu đến gần mục tiêu</div>
     {state.screen==='reveal'&&last&&<Reveal record={last} onContinue={continueAfterReveal}/>}</main>
 }
 
