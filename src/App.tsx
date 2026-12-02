@@ -5,7 +5,6 @@ import { ModalCard } from './components/ModalCard'
 import { PondBackdrop } from './components/PondBackdrop'
 import { Reveal } from './components/Reveal'
 import { Summary } from './components/Summary'
-import { FishingJournal } from './components/FishingJournal'
 import { FinalScreen } from './components/FinalScreen'
 import type { GameState } from './domain/types'
 import { PondCanvasV11 } from './game/PondCanvasV11'
@@ -21,8 +20,7 @@ function GiftGame({token}:{token?:string}){
   const [state,setState]=useState<GameState|null>(()=>token?null:demoStore.getState())
   const [loadError,setLoadError]=useState('')
   const [actionError,setActionError]=useState('')
-  const [muted,setMuted]=useState(pondAudio.muted),[assisted,setAssisted]=useState(false)
-  const [journalOpen,setJournalOpen]=useState(false)
+  const [muted,setMuted]=useState(pondAudio.muted)
   const update=(next:GameState)=>setState(next)
   useEffect(()=>{if(token)playerApi.openGift(token).then(setState).catch(e=>setLoadError(e instanceof Error?e.message:'GIFT_NOT_FOUND'))},[token])
   useEffect(()=>{if(!token||!state||state.status!=='payout_requested')return;const timer=setInterval(()=>playerApi.openGift(token).then(next=>{if(next.status==='paid')setState(next)}).catch(()=>{}),8000);return()=>clearInterval(timer)},[token,state?.status])
@@ -45,11 +43,8 @@ function GiftGame({token}:{token?:string}){
   if(state.screen==='final')return <FinalScreen state={state}/>
 
   return <main className="game-screen"><header className="hud"><div><small>LƯỢT CÒN LẠI</small><b>{state.remainingTurns}</b></div><div className="hud-total"><small>ĐÃ THU HOẠCH</small><b>{money(state.catchTotal)}</b></div><button aria-label={muted?'Bật âm thanh':'Tắt âm thanh'} className="sound" onClick={()=>setMuted(pondAudio.toggle())}>{muted?'♪̸':'♪'}</button></header>{actionError&&<div className="alert" role="alert">{actionError}</div>}
-    <PondCanvasV11 objects={state.objects} progress={progress} misses={state.misses} assisted={assisted} onCatch={catchObject} onMiss={miss}/>
+    <PondCanvasV11 objects={state.objects} progress={progress} misses={state.misses} onCatch={catchObject} onMiss={miss}/>
     <div className="game-tip">Kéo lưỡi câu đến gần mục tiêu · {state.misses>=3?'Cửa sổ timing đã được nới rộng':''}</div>
-    {state.misses>=3&&!assisted&&<button className="assist" onClick={()=>setAssisted(true)}>Bật hỗ trợ câu</button>}
-    <button className="inventory journal-button" onClick={()=>setJournalOpen(true)}><span>▤</span> NHẬT KÝ <b>{state.catches.length}</b></button>
-    {journalOpen&&<FishingJournal catches={state.catches} onClose={()=>setJournalOpen(false)}/>} 
     {state.screen==='reveal'&&last&&<Reveal record={last} onContinue={continueAfterReveal}/>}</main>
 }
 

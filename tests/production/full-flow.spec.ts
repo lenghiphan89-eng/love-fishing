@@ -103,7 +103,7 @@ test.describe.serial('protected production journey',()=>{
     await expect(guest.locator('.reveal-card')).toBeVisible()
     await testInfo.attach('02-first-reveal',{body:await guest.screenshot(),contentType:'image/png'})
     await guest.locator('.reveal-card .primary').click()
-    await guest.locator('.journal-button').click();await expect(guest.locator('.journal-entry.found')).toHaveCount(1);await guest.locator('.journal-close').click()
+    await expect(guest.locator('.journal-button')).toHaveCount(0);await expect(guest.locator('.assist')).toHaveCount(0)
 
     const beforeReload={remaining:first.remainingTurns,catches:first.catches.length,total:first.catchTotal}
     const resumedResponse=waitAction(guest,'open');await guest.reload();const resumed=await (await resumedResponse).json() as PlayerState

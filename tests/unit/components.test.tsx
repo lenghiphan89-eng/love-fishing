@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { fireEvent,render,screen,within } from '@testing-library/react'
+import { fireEvent,render,within } from '@testing-library/react'
 import { describe,expect,it,vi } from 'vitest'
-import { FishingJournal } from '../../src/components/FishingJournal'
 import { Reveal } from '../../src/components/Reveal'
 import { ITEMS } from '../../src/domain/items'
 import type { CatchRecord } from '../../src/domain/types'
@@ -30,12 +29,5 @@ describe('reward presentation state',()=>{
     expect(within(container).getByRole('heading',{name:item.name})).toBeTruthy()
     expect(within(container).queryByRole('heading',{name:item.kind})).toBeNull()
     unmount()
-  })
-
-  it('marks the caught object as found in Fishing Journal',()=>{
-    render(<FishingJournal catches={[caught]} onClose={()=>{}}/>)
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(document.querySelectorAll('.journal-entry.found')).toHaveLength(1)
-    expect(document.querySelector('.journal-book')?.textContent).toContain('42.000')
   })
 })

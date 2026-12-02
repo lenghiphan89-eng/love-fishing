@@ -7,10 +7,10 @@ import { worldViewport } from './canvasViewport'
 import { drawLakeWorld,drawMomo,drawPier,drawTarget,type MomoMood } from './pixelArt'
 
 type HookMode='aiming'|'biting'|'reeling'
-interface Props{objects:PondObject[];progress:number;misses:number;assisted:boolean;onCatch:(id:string)=>void;onMiss:()=>void;onJournal?:()=>void}
+interface Props{objects:PondObject[];progress:number;misses:number;onCatch:(id:string)=>void;onMiss:()=>void}
 const W=1280,H=720,WATER=210,clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n))
 
-export function PondCanvasV11({objects,progress,misses,assisted,onCatch,onMiss}:Props){
+export function PondCanvasV11({objects,progress,misses,onCatch,onMiss}:Props){
   const canvasRef=useRef<HTMLCanvasElement>(null),mobileMomoRef=useRef<HTMLCanvasElement>(null),world=useRef(objects.map(o=>({...o,x:o.x/1000*W,y:WATER+o.y*(H-WATER-58)}))),viewKey=useRef('')
   const hook=useRef({x:650,y:390,targetX:650,targetY:390,mode:'aiming' as HookMode,bitingId:'',biteStarted:0,reelStarted:0})
   const callbacks=useRef({onCatch,onMiss});callbacks.current={onCatch,onMiss}
@@ -19,7 +19,7 @@ export function PondCanvasV11({objects,progress,misses,assisted,onCatch,onMiss}:
   useEffect(()=>{world.current=objects.filter(o=>!o.caught).map(o=>world.current.find(x=>x.id===o.id)??{...o,x:o.x/1000*W,y:WATER+o.y*(H-WATER-58)})},[objects])
 
   const miss=()=>{const h=hook.current;h.mode='aiming';h.bitingId='';setBiting(false);setMood('missed');setActionLabel('Ôi, suýt nữa!');pondAudio.miss();callbacks.current.onMiss();setTimeout(()=>{setMood('waiting');setActionLabel('Đang chờ cá...')},850)}
-  const strike=()=>{const h=hook.current;if(h.mode!=='biting')return;const elapsed=performance.now()-h.biteStarted,windowMs=assisted||misses>=3?1450:920
+  const strike=()=>{const h=hook.current;if(h.mode!=='biting')return;const elapsed=performance.now()-h.biteStarted,windowMs=misses>=3?1450:920
     if(elapsed>120&&elapsed<windowMs){const caughtId=h.bitingId;h.mode='reeling';h.reelStarted=performance.now();setBiting(false);setMood('pulling');setActionLabel('Đang kéo lên!');pondAudio.catch();navigator.vibrate?.([25,25,45]);setSplash({x:h.x,y:WATER+5,at:performance.now()});scheduleCaughtObject(caughtId,id=>callbacks.current.onCatch(id))}else miss()}
 
   useEffect(()=>{
@@ -51,7 +51,7 @@ export function PondCanvasV11({objects,progress,misses,assisted,onCatch,onMiss}:
         drawTarget(c,o,now,near,mobile?.72:1)
         if(h.mode==='aiming'&&dist<43&&Math.random()<dt*(1.18-item.difficulty*.48)){h.mode='biting';h.bitingId=o.id;h.biteStarted=performance.now();setBiting(true);setMood('excited');setActionLabel('CÁ CẮN CÂU RỒI!');pondAudio.bite();navigator.vibrate?.(18);setSplash({x:h.x,y:h.y,at:now})}
       }
-      if(h.mode==='biting'&&now-h.biteStarted>(assisted||misses>=3?1550:1050))miss()
+      if(h.mode==='biting'&&now-h.biteStarted>(misses>=3?1550:1050))miss()
       if(h.mode==='reeling'){const p=clamp((now-h.reelStarted)/520,0,1);h.x+=(tipX-h.x)*.13;h.y+=(tipY-h.y)*.13;if(p>=1){h.mode='aiming';h.bitingId='';setMood('success');setActionLabel('Câu được rồi!');setTimeout(()=>{setMood('waiting');setActionLabel('Đang chờ cá...')},700)}}
       // natural rope curve from rod tip to hook
       c.strokeStyle=h.mode==='biting'?'#FFF3DC':'#E7DDC8';c.lineWidth=h.mode==='biting'?4:3;c.beginPath();c.moveTo(tipX,tipY);const sag=Math.min(70,Math.abs(h.x-tipX)*.08+(h.mode==='biting'?-20:18));c.quadraticCurveTo((tipX+h.x)/2+sag,(tipY+h.y)/2,h.x,h.y);c.stroke()
@@ -62,7 +62,7 @@ export function PondCanvasV11({objects,progress,misses,assisted,onCatch,onMiss}:
       frame=requestAnimationFrame(loop)
     };frame=requestAnimationFrame(loop)
     return()=>{cancelAnimationFrame(frame);resizeObserver.disconnect();canvas.removeEventListener('pointerdown',pointer);canvas.removeEventListener('pointermove',move);window.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visibility)}
-  },[assisted,misses,progress,mood,splash])
+  },[misses,progress,mood,splash])
 
   return <div className="pond-wrap v11-pond"><canvas ref={canvasRef} width={W} height={H} aria-label="Hồ câu cá. Kéo để di chuyển lưỡi câu."/><canvas className="mobile-momo" ref={mobileMomoRef} width="140" height="160" aria-hidden="true"/>
     <button className={`strike-button ${biting?'ready':''}`} onClick={strike} disabled={!biting}><span className="button-icon">{biting?'!':'⌁'}</span>{biting?'GIẬT CẦN!':actionLabel}</button>

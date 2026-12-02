@@ -10,18 +10,18 @@ test('invitation, tutorial and pond load',async({page})=>{
   await expect(page.getByLabel('Hồ câu cá. Kéo để di chuyển lưỡi câu.')).toBeVisible()
 })
 
-test('Canvas catch shows Reward Reveal, Journal and survives reload',async({page},testInfo)=>{
+test('Canvas catch shows Reward Reveal and survives reload',async({page},testInfo)=>{
   test.skip(testInfo.project.name!=='chromium','Full stochastic Canvas journey runs in the dedicated Chromium project.')
   await page.getByRole('button',{name:'Đi câu thử xem'}).click()
   await page.getByRole('button',{name:'Biết rồi, để tui câu'}).click()
   await catchThroughCanvas(page)
   await expect(page.locator('.reveal-card')).toBeVisible()
   await page.locator('.reveal-card .primary').click()
-  await page.locator('.journal-button').click()
-  await expect(page.locator('.journal-entry.found')).toHaveCount(1)
-  await page.locator('.journal-close').click()
+  const harvested=await page.locator('.hud-total b').textContent()
+  await expect(page.locator('.journal-button')).toHaveCount(0)
+  await expect(page.locator('.assist')).toHaveCount(0)
   await page.reload()
-  await expect(page.locator('.journal-button b')).toHaveText('1')
+  await expect(page.locator('.hud-total b')).toHaveText(harvested??'')
 })
 
 test('intentional miss keeps gameplay active',async({page},testInfo)=>{
