@@ -31,8 +31,8 @@ function GiftGame({token}:{token?:string}){
   const localScreen=(screen:GameState['screen'])=>token?setState({...state,screen}):update(demoStore.setScreen(screen))
   const start=async()=>{setActionError('');pondAudio.startAmbience();pondAudio.cast();try{if(token){const next=await playerApi.start(token);setState({...next,screen:'tutorial'})}else update(demoStore.start())}catch(e){setActionError(e instanceof Error?e.message:'Không thể bắt đầu phiên chơi.')}}
   const continueAfterReveal=async()=>{if(state.remainingTurns<=0){const next=token?await playerApi.finalize(token):demoStore.finalize();setState({...next,screen:'secret'})}else localScreen('playing')}
-  const catchObject=async(id:string)=>{setActionError('');try{update(token?await playerApi.catch(token,id,crypto.randomUUID(),650):demoStore.catch(id))}catch(e){setActionError(e instanceof Error?e.message:'Lượt câu không hợp lệ.')}}
-  const miss=async()=>{try{update(token?await playerApi.miss(token):demoStore.miss())}catch{setState({...state,misses:state.misses+1})}}
+  const catchObject=async(id:string)=>{if(state.screen!=='playing')return;setActionError('');try{update(token?await playerApi.catch(token,id,crypto.randomUUID(),650):demoStore.catch(id))}catch(e){setActionError(e instanceof Error?e.message:'Lượt câu không hợp lệ.')}}
+  const miss=async()=>{if(state.screen!=='playing')return;try{update(token?await playerApi.miss(token):demoStore.miss())}catch{setState({...state,misses:state.misses+1})}}
   const requestPayout=async()=>{setActionError('');try{update(token?await playerApi.payout(token):demoStore.requestPayout())}catch(e){setActionError(e instanceof Error?e.message:'Không thể cập nhật trạng thái.')}}
 
   if(state.screen==='invite')return <main className="screen centered title-screen"><PondBackdrop art/><ModalCard className="invite-card ticket-card"><div className="ticket-stamp">HỒ SỐ 11<br/>ADMIT ONE</div><div className="logo-lockup"><span>✦</span><p className="eyebrow">LOVE FISHING</p><span>✦</span></div><h1>Một chuyến câu nhỏ.<br/>Một chút may mắn.<br/><em>Thật nhiều yêu thương.</em></h1><p><b>{state.recipientName}</b> ơi, hôm nay có muốn đi câu không?</p><small>Nghe nói hồ này có vài thứ đáng giá. Chủ hồ thì có vẻ hơi bất ổn về tài chính.</small><button className="primary" onClick={start}>Đi câu thử xem</button>{!token&&<span className="demo-badge">TRẢI NGHIỆM DEMO · KHÔNG PHẢI TIỀN THẬT</span>}</ModalCard></main>
@@ -43,7 +43,7 @@ function GiftGame({token}:{token?:string}){
   if(state.screen==='final')return <FinalScreen state={state}/>
 
   return <main className="game-screen"><header className="hud"><div><small>LƯỢT CÒN LẠI</small><b>{state.remainingTurns}</b></div><div className="hud-total"><small>ĐÃ THU HOẠCH</small><b>{money(state.catchTotal)}</b></div><button aria-label={muted?'Bật âm thanh':'Tắt âm thanh'} className="sound" onClick={()=>setMuted(pondAudio.toggle())}>{muted?'♪̸':'♪'}</button></header>{actionError&&<div className="alert" role="alert">{actionError}</div>}
-    <PondCanvasV11 objects={state.objects} progress={progress} misses={state.misses} onCatch={catchObject} onMiss={miss}/>
+    <PondCanvasV11 objects={state.objects} progress={progress} misses={state.misses} active={state.screen==='playing'} onCatch={catchObject} onMiss={miss}/>
     <div className="game-tip">Kéo lưỡi câu đến gần mục tiêu · {state.misses>=3?'Cửa sổ timing đã được nới rộng':''}</div>
     {state.screen==='reveal'&&last&&<Reveal record={last} onContinue={continueAfterReveal}/>}</main>
 }

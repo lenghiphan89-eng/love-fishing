@@ -101,6 +101,7 @@ test.describe.serial('protected production journey',()=>{
     const firstCatch=waitAction(guest,'catch');await catchOnCanvas();const first=await (await firstCatch).json() as PlayerState
     expect(first.screen).toBe('reveal');expect(first.catches).toHaveLength(1)
     await expect(guest.locator('.reveal-card')).toBeVisible()
+    await guest.waitForTimeout(1800);await expect(guest.locator('.reveal-card')).toBeVisible();await expect(guest.locator('.strike-button')).toBeDisabled();await expect(guest.locator('.bite-signal')).toHaveCount(0)
     await testInfo.attach('02-first-reveal',{body:await guest.screenshot(),contentType:'image/png'})
     await guest.locator('.reveal-card .primary').click()
     await expect(guest.locator('.journal-button')).toHaveCount(0);await expect(guest.locator('.assist')).toHaveCount(0)
